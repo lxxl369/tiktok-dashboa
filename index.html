@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>泰国店铺销量 Top 10 看板</title>
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+    <style>
+        body { font-family: "Microsoft YaHei", sans-serif; background-color: #f0f2f5; margin: 0; padding: 20px; display: flex; flex-direction: column; align-items: center; }
+        #main { width: 90%; max-width: 1000px; height: 600px; background: white; padding: 20px; border-radius: 12px; box-shadow: 0 8px 24px rgba(0,0,0,0.05); }
+        h2 { color: #1f1f1f; margin-bottom: 20px; }
+        
+        /* 弹窗样式 */
+        #modal { display: none; position: fixed; z-index: 999; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.8); backdrop-filter: blur(4px); }
+        .modal-content { position: relative; margin: 5% auto; padding: 15px; width: 90%; max-width: 500px; background: white; border-radius: 15px; text-align: center; animation: fadeIn 0.3s; }
+        #product-img { width: 100%; height: auto; border-radius: 10px; border: 1px solid #eee; }
+        #product-name { font-size: 16px; margin: 15px 0; color: #333; line-height: 1.5; }
+        .close { position: absolute; right: 15px; top: 10px; font-size: 30px; font-weight: bold; color: #999; cursor: pointer; }
+        @keyframes fadeIn { from {opacity: 0; transform: translateY(-20px);} to {opacity: 1; transform: translateY(0);} }
+    </style>
+</head>
+<body>
+
+    <h2>🏆 泰国店铺销量 Top 10 展示</h2>
+    <div id="main"></div>
+
+    <div id="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal()">&times;</span>
+            <img id="product-img" src="" alt="商品图片">
+            <div id="product-name"></div>
+        </div>
+    </div>
+
+    <script>
+        const myChart = echarts.init(document.getElementById('main'));
+
+        // --- 请将 Python 输出的前十名数据填入下方 ---
+        const topData = [
+            { name: "商品1的标题", value: 500, imgUrl: "https://xxx.jpg" },
+            { name: "商品2的标题", value: 450, imgUrl: "https://xxx.jpg" },
+            { name: "商品3的标题", value: 400, imgUrl: "https://xxx.jpg" },
+            { name: "商品4的标题", value: 350, imgUrl: "https://xxx.jpg" },
+            { name: "商品5的标题", value: 300, imgUrl: "https://xxx.jpg" },
+            { name: "商品6的标题", value: 250, imgUrl: "https://xxx.jpg" },
+            { name: "商品7的标题", value: 200, imgUrl: "https://xxx.jpg" },
+            { name: "商品8的标题", value: 150, imgUrl: "https://xxx.jpg" },
+            { name: "商品9的标题", value: 100, imgUrl: "https://xxx.jpg" },
+            { name: "商品10的标题", value: 50, imgUrl: "https://xxx.jpg" }
+        ];
+
+        const option = {
+            tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
+            grid: { left: '3%', right: '4%', bottom: '15%', containLabel: true },
+            xAxis: { 
+                type: 'category', 
+                data: topData.map(item => item.name),
+                axisLabel: { interval: 0, rotate: 30, formatter: (value) => value.length > 10 ? value.slice(0, 10) + '...' : value }
+            },
+            yAxis: { type: 'value', name: '销量' },
+            series: [{
+                name: '销量',
+                type: 'bar',
+                barWidth: '60%',
+                data: topData.map(item => item.value),
+                itemStyle: {
+                    color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+                        { offset: 0, color: '#83bff6' },
+                        { offset: 0.5, color: '#188df0' },
+                        { offset: 1, color: '#188df0' }
+                    ])
+                }
+            }]
+        };
+
+        myChart.setOption(option);
+
+        // 点击事件：弹出图片
+        myChart.on('click', function (params) {
+            const item = topData[params.dataIndex];
+            document.getElementById('product-name').innerText = item.name;
+            document.getElementById('product-img').src = item.imgUrl;
+            document.getElementById('modal').style.display = "block";
+        });
+
+        function closeModal() { document.getElementById('modal').style.display = "none"; }
+        window.onclick = function(e) { if (e.target == document.getElementById('modal')) closeModal(); }
+    </script>
+</body>
+</html>
